@@ -10,28 +10,24 @@ This repository contains the R code to reproduce the simulation study and the mo
 
 Given a fixed number of units, how should investigators choose the treatment adoption probabilities to estimate the treatment effect of interest as precisely as possible? We choose the rollout that minimizes the semiparametric efficiency bound for that effect.
 
-[Figure 5](Simulation/Revision_Figures/designs.pdf) illustrates the fifty-fifty ($\mathbf Z_{\mathrm{ff}}$), equally spaced ($\mathbf Z_{\mathrm{equal}}$), linear stepped wedge ($\mathbf Z_{\mathrm{linear}}$), and semiparametrically efficient ($\mathbf Z_{\mathrm{efficient}}$) designs. Purple indicates treatment and white indicates control.
+[Figure 5](Simulation/Revision_Figures/designs.pdf) illustrates the fifty-fifty ($\mathbf Z_{\mathrm{ff}}$), equally spaced ($\mathbf Z_{\mathrm{equal}}$), linear stepped wedge ($\mathbf Z_{\mathrm{linear}}$), and semiparametrically efficient ($\mathbf Z_{\mathrm{efficient}}$) designs.
+
+[![Proportion of units treated in each calendar period under the fifty-fifty, equally spaced, linear stepped wedge, and semiparametrically efficient designs.](Simulation/Revision_Figures/designs.png)](Simulation/Revision_Figures/designs.pdf)
+
+Purple indicates treatment and white indicates control.
 
 ### Quickstart
 
-Download the repository and run all Bash commands from the directory containing the following three folders.
+The repository contains three folders.
 
 - [`Simulation`](Simulation/) contains the code and results for the simulation study in Section 6.
 - [`mobile`](mobile/) contains the code and results for the individually randomized trials of patients and caregivers in Section 7.
-- [`mobile_cluster`](mobile_cluster/) contains the code and results for the cluster randomized trial of patient-caregiver dyads in Section 7 and Figure S2.
+- [`mobile_cluster`](mobile_cluster/) contains the code and results for the cluster randomized trial of patient-caregiver dyads in Section 7.
 
 Install the following R packages. Use `ggplot2` version 3.4.0 or later.
 
 ```r
 install.packages(c("nloptr", "ggplot2", "RColorBrewer"))
-```
-
-To regenerate Figures 6, 7, and S2 from the saved results, run the following commands. They replace the figure files and update the mobile health tables and summaries.
-
-```bash
-Rscript Simulation/collect.R
-(cd mobile && Rscript collect.R)
-(cd mobile_cluster && Rscript collect.R)
 ```
 
 ### Solve the Optimal Design Problem
@@ -61,39 +57,13 @@ To explore the designs in Figure 4, choose an individually randomized trial in t
 
 #### Different Designs
 
-Run [`simulation_designs.R`](Simulation/simulation_designs.R) to calculate the optimal adoption probabilities and generate the rollouts for Figures 5 and S1.
-
-```bash
-Rscript Simulation/simulation_designs.R
-```
-
-- **Figure 5** - To reproduce [`designs.pdf`](Simulation/Revision_Figures/designs.pdf) with axis titles, run [`draw.R`](Simulation/draw.R) interactively in R and select [`s4_efficient_designs.csv`](Simulation/Revision_Figures/s4_efficient_designs.csv) when prompted.
+- [`simulation_designs.R`](Simulation/simulation_designs.R) saves the optimal adoption probabilities, allocation counts, and treated proportions in [`s4_efficient_designs.csv`](Simulation/Revision_Figures/s4_efficient_designs.csv).
+- **Figure 5** - [`draw.R`](Simulation/draw.R) uses the allocation counts to draw the [four treatment rollouts](Simulation/Revision_Figures/designs.pdf).
 - **Figure S1** - The five panels show the treated proportions under the efficient design in the [baseline setting](Simulation/Revision_Figures/rollout_baseline.pdf) and when varying the [maximum exposure duration](Simulation/Revision_Figures/rollout_vary_ell.pdf), [within-unit correlation](Simulation/Revision_Figures/rollout_vary_rho.pdf), [number of periods](Simulation/Revision_Figures/rollout_vary_J.pdf), or [target estimand](Simulation/Revision_Figures/rollout_target_estimand.pdf).
 
 ### Simulation Study
 
-We simulate 2,000 trials per design. [`simulation.R`](Simulation/simulation.R) prepares the designs and runs 50 batches of 40 replications. [`collect.R`](Simulation/collect.R) combines the batches to generate Table 1, Figure 6, and [`summary.csv`](Simulation/results/summary.csv).
-
-To rerun the study locally, use a new output directory so that the scripts do not reuse the saved [results](Simulation/results/).
-
-```bash
-(
-  set -e
-  cd Simulation
-  export SIM_RUN_DIR="$PWD/results_new"
-  Rscript simulation.R prepare
-  for batch in {1..50}; do
-    Rscript simulation.R run "$batch"
-  done
-  Rscript collect.R
-)
-```
-
-On a Slurm cluster, use [`run_simulation.sh`](Simulation/run_simulation.sh) to submit the same study.
-
-```bash
-SIM_RUN_DIR="$PWD/Simulation/results_slurm" bash Simulation/run_simulation.sh
-```
+We simulate 2,000 trials per design. [`simulation.R`](Simulation/simulation.R) generates the outcomes and estimates the treatment effects under each design. [`collect.R`](Simulation/collect.R) summarizes the [results](Simulation/results/) in [`summary.csv`](Simulation/results/summary.csv) and generates Table 1 and Figure 6.
 
 #### Baseline Setting
 
@@ -136,38 +106,19 @@ We use 98 days of step counts from 49 patient-caregiver dyads in the [Roadmap 2.
 
 #### Estimating the Correlation Parameters
 
-In each synthetic experiment, we sample 40 dyads without replacement and select $2J-1$ consecutive days. We use the first $J-1$ days to estimate the covariance parameters and choose the rollout. We use the next $J$ days to estimate $\tau^{\mathrm{gte}}=\tau_\ell^{\mathrm{cte}}=2$. Figures 7 and S2 report the MSE of CP-AIPW over 2,000 synthetic experiments per setting. Shaded bands show 95% confidence intervals based on 1,000 bootstrap resamples.
+In each synthetic experiment, we sample 40 dyads without replacement and select $2J-1$ consecutive days. We use the first $J-1$ days to estimate the covariance parameters and choose the rollout. We use the next $J$ days to estimate $\tau^{\mathrm{gte}}=\tau_\ell^{\mathrm{cte}}=2$.
 
 #### Patient and Caregiver Trials
 
 - [`mobile/simulation.R`](mobile/simulation.R) uses [`trial_data_mobile.rds`](mobile/trial_data_mobile.rds) to construct separate trials for 40 patients and 40 caregivers, with $J=8,9,10,11,12$.
-- [`mobile/collect.R`](mobile/collect.R) generates [Figure 7](mobile/Revision_Figures/mobile.pdf), [`summary.csv`](mobile/results/summary.csv), and [`paired_mse.csv`](mobile/results/paired_mse.csv).
+- [Figure 7](mobile/Revision_Figures/mobile.pdf) reports the MSE of CP-AIPW over 2,000 synthetic experiments per setting. Shaded bands show 95% confidence intervals based on 1,000 bootstrap resamples.
+- [`mobile/collect.R`](mobile/collect.R) summarizes the results in [`summary.csv`](mobile/results/summary.csv) and [`paired_mse.csv`](mobile/results/paired_mse.csv).
   - For $J=11$, it also generates tables for patients with [ℓ = 5](mobile/results/base_patient_ell_5.tex) and [ℓ = 6](mobile/results/base_patient_ell_6.tex) and caregivers with [ℓ = 5](mobile/results/base_caregiver_ell_5.tex) and [ℓ = 6](mobile/results/base_caregiver_ell_6.tex).
 
 #### Patient-Caregiver Dyads
 
 - [`mobile_cluster/simulation.R`](mobile_cluster/simulation.R) uses [`trial_data_mobile.rds`](mobile_cluster/trial_data_mobile.rds) to assign one adoption period to each of 40 dyads, with $J=15,16,17,18$. Each dyad has two members in every period, so the dyad-average and individual-average GTEs coincide.
-- [`mobile_cluster/collect.R`](mobile_cluster/collect.R) generates [`summary.csv`](mobile_cluster/results/summary.csv) and uses [`draw_figure.R`](mobile_cluster/draw_figure.R) to draw [Figure S2](mobile_cluster/Revision_Figures/mobile_cluster.pdf).
-
-[![Figure S2. MSE of CP-AIPW for the dyad-average GTE at maximum exposure durations 5 and 6.](mobile_cluster/Revision_Figures/mobile_cluster.png)](mobile_cluster/Revision_Figures/mobile_cluster.pdf)
-
-#### Running the Synthetic Experiments
-
-Run [`mobile/run_simulation.sh`](mobile/run_simulation.sh) for the patient and caregiver trials and [`mobile_cluster/run_simulation.sh`](mobile_cluster/run_simulation.sh) for the dyad trials. The following commands run two replications per setting and save the results in `results/local_2/` within each folder. Replace `2` with `2000` for the full study.
-
-```bash
-bash mobile/run_simulation.sh local 2
-bash mobile_cluster/run_simulation.sh local 2
-```
-
-On a Slurm cluster, each script submits 50 batches of 40 replications and a final job to combine the results.
-
-```bash
-MOBILE_RESULTS_DIR="$PWD/mobile/results_slurm" bash mobile/run_simulation.sh submit
-DYAD_OUTPUT_DIR="$PWD/mobile_cluster/results_slurm" bash mobile_cluster/run_simulation.sh submit
-```
-
-The three Slurm scripts use the `day` partition by default. Adjust the partition and R module to match your cluster.
+- [`mobile_cluster/collect.R`](mobile_cluster/collect.R) summarizes the MSE of CP-AIPW for the dyad-average GTE in [`summary.csv`](mobile_cluster/results/summary.csv).
 
 ### Helper Functions
 
