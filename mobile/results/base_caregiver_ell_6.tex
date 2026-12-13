@@ -1,0 +1,33 @@
+% Requires booktabs, bm, amsmath, and amssymb.
+\begin{table}[t]
+\centering
+\caption{Results over $2{,}000$ synthetic experiments in the caregiver cohort when $I=40$, $J=11$, $\ell=6$, and $\tau^{\mathrm{gte}}=\tau_{6}^{\mathrm{cte}}=2$. AIPW-RI-AR(1) uses a participant random intercept and AR(1) residuals. AIPW-EXCH uses exchangeable working correlation. Both use one conjugate gradient step for the projection adjustment when supported. Bold entries indicate the smallest variance, mean squared error, or mean absolute error across designs for each estimator.}
+\label{tab:mobile_caregiver_ell_6}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccc}
+\toprule
+Design & Estimator & $\mathbb{E}[\widehat{\tau}^{\mathrm{GTE}}-\tau^{\mathrm{GTE}}]$ & $\operatorname{Var}(\widehat{\tau}^{\mathrm{GTE}})$ & $\mathbb{E}[(\widehat{\tau}^{\mathrm{GTE}}-\tau^{\mathrm{GTE}})^2]$ & $\mathbb{E}[|\widehat{\tau}^{\mathrm{GTE}}-\tau^{\mathrm{GTE}}|]$ \\
+\midrule
+$\mathbf{Z}_{\mathrm{linear}}$ & AIPW-RI-AR(1) & $-0.0095$ & $0.0815$ & $0.0815$ & $0.2277$ \\
+$\mathbf{Z}_{\mathrm{linear}}$ & AIPW-EXCH & $-0.0062$ & $0.0829$ & $0.0829$ & $0.2293$ \\
+$\mathbf{Z}_{\mathrm{linear}}$ & IPW & $-0.0086$ & $0.1418$ & $0.1418$ & $0.3014$ \\
+$\mathbf{Z}_{\mathrm{linear}}$ & OR & $-0.0014$ & $0.1677$ & $0.1677$ & $0.3311$ \\
+\midrule
+$\mathbf{Z}_{\mathrm{equal}}$ & AIPW-RI-AR(1) & $-0.0099$ & $0.0860$ & $0.0861$ & $0.2331$ \\
+$\mathbf{Z}_{\mathrm{equal}}$ & AIPW-EXCH & $-0.0067$ & $0.0881$ & $0.0881$ & $0.2357$ \\
+$\mathbf{Z}_{\mathrm{equal}}$ & IPW & $-0.0053$ & $0.1462$ & $0.1462$ & $0.3069$ \\
+$\mathbf{Z}_{\mathrm{equal}}$ & OR & $-0.0048$ & $0.1788$ & $0.1788$ & $0.3421$ \\
+\midrule
+$\mathbf{Z}_{\mathrm{ff}}$ & AIPW-RI-AR(1) & $-0.0117$ & $0.0732$ & $0.0734$ & $0.2196$ \\
+$\mathbf{Z}_{\mathrm{ff}}$ & AIPW-EXCH & $-0.0117$ & $0.0732$ & $0.0734$ & $0.2196$ \\
+$\mathbf{Z}_{\mathrm{ff}}$ & IPW & $-0.0117$ & $\bm{0.0732}$ & $\bm{0.0734}$ & $\bm{0.2196}$ \\
+$\mathbf{Z}_{\mathrm{ff}}$ & OR & $-0.0134$ & $\bm{0.0835}$ & $\bm{0.0836}$ & $\bm{0.2347}$ \\
+\midrule
+$\mathbf{Z}_{\mathrm{efficient}}$ & AIPW-RI-AR(1) & $-0.0144$ & $\bm{0.0583}$ & $\bm{0.0585}$ & $\bm{0.1949}$ \\
+$\mathbf{Z}_{\mathrm{efficient}}$ & AIPW-EXCH & $-0.0118$ & $\bm{0.0571}$ & $\bm{0.0572}$ & $\bm{0.1933}$ \\
+$\mathbf{Z}_{\mathrm{efficient}}$ & IPW & $-0.0194$ & $0.1270$ & $0.1273$ & $0.2832$ \\
+$\mathbf{Z}_{\mathrm{efficient}}$ & OR & $-0.0129$ & $0.0933$ & $0.0934$ & $0.2462$ \\
+\bottomrule
+\end{tabular}
+\end{table}
